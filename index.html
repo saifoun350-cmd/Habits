@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#c9a84c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="عاداتي">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>مُتابِع العادات اليومية</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #c9a84c;
+    --gold-light: #e8c96b;
+    --gold-dim: #8a6f2e;
+    --deep: #0d0f14;
+    --surface: #13161e;
+    --card: #1a1e2a;
+    --card2: #1f2535;
+    --border: #2a2f3f;
+    --text: #e8e4d8;
+    --text-dim: #8a8475;
+    --green: #4caf7d;
+    --green-dim: #2d6b4a;
+    --red: #e05c5c;
+    --blue: #5c8fe0;
+    --blue-dim: #3a5a8a;
+    --purple: #9b5ce0;
+    --orange: #e0944c;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    height: 100%;
+    overflow: hidden;
+  }
+
+  body {
+    font-family: 'Cairo', sans-serif;
+    background: var(--deep);
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    background-image:
+      radial-gradient(ellipse at 20% 0%, rgba(201,168,76,0.06) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 100%, rgba(76,175,125,0.04) 0%, transparent 50%);
+  }
+
+  /* ===== SPLASH SCREEN ===== */
+  #splash {
+    position: fixed; inset: 0;
+    background: var(--deep);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    z-index: 9999;
+    gap: 20px;
+    transition: opacity 0.5s ease;
+  }
+
+  #splash.hidden { opacity: 0; pointer-events: none; }
+
+  .splash-icon {
+    width: 100px; height: 100px;
+    border-radius: 28px;
+    background: linear-gradient(135deg, var(--gold-dim), var(--gold));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 3rem;
+    box-shadow: 0 0 60px rgba(201,168,76,0.3);
+    animation: pulse 1.5s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 40px rgba(201,168,76,0.3); }
+    50% { box-shadow: 0 0 80px rgba(201,168,76,0.5); }
+  }
+
+  .splash-title {
+    font-family: 'Amiri', serif;
+    font-size: 1.8rem;
+    color: var(--gold);
+  }
+
+  .splash-sub {
+    font-size: 0.85rem;
+    color: var(--text-dim);
+  }
+
+  .splash-loader {
+    width: 120px; height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-top: 10px;
+  }
+
+  .splash-loader-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold-dim), var(--gold));
+    border-radius: 2px;
+    animation: load 1.2s ease forwards;
+  }
+
+  @keyframes load { from { width: 0% } to { width: 100% } }
+
+  /* ===== INSTALL BANNER ===== */
+  #install-banner {
+    display: none;
+    background: linear-gradient(135deg, rgba(201,168,76,0.15), rgba(201,168,76,0.05));
+    border-bottom: 1px solid rgba(201,168,76,0.3);
+    padding: 10px 16px;
+    align-items: center;
+    gap: 10px;
+    padding-top: calc(10px + var(--safe-top));
+  }
+
+  #install-banner.show { display: flex; }
+
+  .install-text { flex: 1; font-size: 0.8rem; color: var(--text); }
+  .install-text strong { color: var(--gold); display: block; font-size: 0.85rem; }
+
+  .install-btn {
+    background: var(--gold);
+    color: var(--deep);
+    border: none;
+    padding: 7px 14px;
+    border-radius: 8px;
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .install-close {
+    background: none; border: none;
+    color: var(--text-dim); font-size: 1.1rem;
+    cursor: pointer; padding: 4px;
+  }
+
+  /* ===== HEADER ===== */
+  .header {
+    background: linear-gradient(135deg, #0d0f14 0%, #13161e 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 16px;
+    padding-top: calc(14px + var(--safe-top));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 10;
+  }
+
+  .header-title {
+    font-family: 'Amiri', serif;
+    font-size: 1.4rem;
+    color: var(--gold);
+  }
+
+  .header-subtitle {
+    font-size: 0.7rem;
+    color: var(--text-dim);
+    margin-top: 1px;
+  }
+
+  .date-badge {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 0.78rem;
+    color: var(--gold);
+  }
+
+  /* ===== SCROLL AREA ===== */
+  .scroll-area {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: calc(80px + var(--safe-bottom));
+  }
+
+  /* ===== BOTTOM NAV ===== */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    display: flex;
+    padding-bottom: var(--safe-bottom);
+    z-index: 50;
+    backdrop-filter: blur(20px);
+  }
+
+  .nav-btn {
+    flex: 1;
+    padding: 10px 4px 8px;
+    border: none;
+    background: transparent;
+    color: var(--text-dim);
+    cursor: pointer;
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.6rem;
+    font-weight: 600;
+    transition: all 0.2s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+  }
+
+  .nav-btn .nav-icon { font-size: 1.3rem; transition: transform 0.2s; }
+  .nav-btn.active { color: var(--gold); }
+  .nav-btn.active .nav-icon { transform: scale(1.15); }
+
+  /* ===== MAIN ===== */
+  .main { max-width: 600px; margin: 0 auto; padding: 16px 14px; }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; animation: fadeIn 0.25s ease; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ===== SECTION HEADER ===== */
+  .section-header {
+    display: flex; align-items: center;
+    gap: 10px; margin-bottom: 16px;
+  }
+
+  .section-icon {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem; flex-shrink: 0;
+  }
+
+  .icon-gold { background: rgba(201,168,76,0.15); }
+  .icon-blue { background: rgba(92,143,224,0.15); }
+  .icon-green { background: rgba(76,175,125,0.15); }
+  .icon-purple { background: rgba(155,92,224,0.15); }
+
+  .section-title { font-size: 1.1rem; font-weight: 700; }
+  .section-desc { font-size: 0.72rem; color: var(--text-dim); }
+
+  /* ===== HABIT CARD ===== */
+  .habit-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-bottom: 8px;
+    display: flex; align-items: center;
+    gap: 12px; cursor: pointer;
+    transition: all 0.2s;
+    position: relative; overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    active:scale(0.98);
+  }
+
+  .habit-card:active { transform: scale(0.98); }
+
+  .habit-card::before {
+    content: '';
+    position: absolute; right: 0; top: 0;
+    width: 3px; height: 100%;
+    background: var(--border); transition: background 0.2s;
+  }
+
+  .habit-card.done::before { background: var(--green); }
+  .habit-card.done { background: rgba(76,175,125,0.06); border-color: rgba(76,175,125,0.25); }
+
+  .habit-check {
+    width: 26px; height: 26px;
+    border-radius: 7px; border: 2px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s; flex-shrink: 0;
+  }
+
+  .habit-card.done .habit-check { background: var(--green); border-color: var(--green); }
+  .habit-check-icon { display: none; color: white; font-size: 0.85rem; font-weight: 700; }
+  .habit-card.done .habit-check-icon { display: block; }
+
+  .habit-info { flex: 1; min-width: 0; }
+  .habit-name { font-size: 0.9rem; font-weight: 600; }
+  .habit-detail { font-size: 0.7rem; color: var(--text-dim); margin-top: 1px; }
+
+  .habit-points {
+    font-size: 0.7rem; color: var(--gold);
+    background: rgba(201,168,76,0.1);
+    padding: 2px 8px; border-radius: 20px;
+    flex-shrink: 0;
+  }
+
+  /* ===== PROGRESS ===== */
+  .progress-block {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 16px; margin-bottom: 16px;
+  }
+
+  .progress-label {
+    display: flex; justify-content: space-between;
+    margin-bottom: 8px; font-size: 0.82rem;
+  }
+
+  .progress-bar-wrap { height: 7px; background: var(--border); border-radius: 4px; overflow: hidden; }
+
+  .progress-bar {
+    height: 100%; border-radius: 4px;
+    transition: width 0.5s cubic-bezier(.4,0,.2,1);
+  }
+
+  .bar-gold { background: linear-gradient(90deg, var(--gold-dim), var(--gold)); }
+  .bar-green { background: linear-gradient(90deg, var(--green-dim), var(--green)); }
+  .bar-blue { background: linear-gradient(90deg, var(--blue-dim), var(--blue)); }
+
+  /* ===== DAY SCORE ===== */
+  .day-score {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 20px; margin-bottom: 16px; text-align: center;
+  }
+
+  .score-circle {
+    width: 130px; height: 130px;
+    border-radius: 50%; margin: 0 auto 14px;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center; position: relative;
+  }
+
+  .score-circle svg { position: absolute; top: 0; left: 0; transform: rotate(-90deg); }
+  .score-circle-inner { position: relative; z-index: 1; }
+  .score-number { font-size: 2.2rem; font-weight: 900; }
+  .score-label { font-size: 0.68rem; color: var(--text-dim); }
+
+  /* ===== GYM ===== */
+  .gym-days {
+    display: grid; grid-template-columns: repeat(2, 1fr);
+    gap: 8px; margin-bottom: 16px;
+  }
+
+  .gym-day-btn {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 12px 8px; cursor: pointer;
+    text-align: center; transition: all 0.2s;
+    font-family: 'Cairo', sans-serif;
+    user-select: none; -webkit-user-select: none;
+  }
+
+  .gym-day-btn:active { transform: scale(0.97); }
+  .gym-day-btn.active { border-color: var(--orange); background: rgba(224,148,76,0.1); }
+
+  .gym-day-label { font-size: 0.7rem; color: var(--text-dim); }
+  .gym-day-name { font-size: 0.95rem; font-weight: 700; color: var(--orange); margin-top: 3px; }
+  .gym-day-muscle { font-size: 0.68rem; color: var(--text-dim); margin-top: 1px; }
+
+  .exercise-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 14px 16px; margin-bottom: 8px;
+  }
+
+  .exercise-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .exercise-name { font-size: 0.88rem; font-weight: 700; }
+  .exercise-sets { font-size: 0.72rem; color: var(--text-dim); }
+
+  .sets-row { display: flex; gap: 7px; flex-wrap: wrap; }
+
+  .set-btn {
+    width: 40px; height: 40px;
+    border-radius: 8px; border: 1px solid var(--border);
+    background: var(--card2); color: var(--text-dim);
+    cursor: pointer; font-size: 0.75rem;
+    font-family: 'Cairo', sans-serif;
+    transition: all 0.15s;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .set-btn:active { transform: scale(0.9); }
+  .set-btn.done { background: rgba(224,148,76,0.15); border-color: var(--orange); color: var(--orange); }
+
+  /* ===== MONTHLY CHART ===== */
+  .chart-container {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 18px; margin-bottom: 16px;
+  }
+
+  .chart-title { font-size: 0.95rem; font-weight: 700; margin-bottom: 16px; color: var(--gold); }
+
+  .chart-bars {
+    display: flex; align-items: flex-end;
+    gap: 3px; height: 140px; margin-bottom: 6px;
+    overflow-x: auto;
+  }
+
+  .chart-bar-wrap {
+    flex-shrink: 0; min-width: 20px;
+    flex: 1; display: flex; flex-direction: column;
+    align-items: center; justify-content: flex-end;
+    height: 100%; gap: 3px;
+  }
+
+  .chart-bar {
+    width: 100%; border-radius: 3px 3px 0 0;
+    min-height: 4px; transition: height 0.5s ease;
+  }
+
+  .chart-bar-label { font-size: 0.55rem; color: var(--text-dim); text-align: center; }
+
+  .chart-legend { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 10px; }
+
+  .legend-item { display: flex; align-items: center; gap: 5px; font-size: 0.7rem; color: var(--text-dim); }
+  .legend-dot { width: 8px; height: 8px; border-radius: 2px; }
+
+  /* ===== STATS ===== */
+  .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+
+  .stat-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px 8px; text-align: center;
+  }
+
+  .stat-number { font-size: 1.5rem; font-weight: 900; }
+  .stat-label { font-size: 0.62rem; color: var(--text-dim); margin-top: 2px; }
+
+  /* ===== BANNER ===== */
+  .banner {
+    background: linear-gradient(135deg, rgba(201,168,76,0.1), rgba(201,168,76,0.04));
+    border: 1px solid rgba(201,168,76,0.2);
+    border-radius: 12px; padding: 14px 16px; margin-bottom: 16px;
+    display: flex; align-items: flex-start; gap: 10px;
+  }
+
+  .banner-icon { font-size: 1.3rem; }
+  .banner-text { font-size: 0.82rem; font-style: italic; color: var(--gold-light); line-height: 1.6; }
+
+  /* ===== BUTTONS ===== */
+  .save-btn {
+    width: 100%; padding: 14px;
+    background: linear-gradient(135deg, var(--gold-dim), var(--gold));
+    border: none; border-radius: 12px;
+    color: #0d0f14; font-family: 'Cairo', sans-serif;
+    font-size: 0.95rem; font-weight: 700;
+    cursor: pointer; margin-bottom: 10px;
+    transition: opacity 0.2s;
+    user-select: none;
+  }
+
+  .save-btn:active { opacity: 0.85; transform: scale(0.99); }
+
+  .reset-btn {
+    width: 100%; background: transparent;
+    border: 1px solid var(--border); color: var(--text-dim);
+    padding: 10px 16px; border-radius: 10px;
+    cursor: pointer; font-family: 'Cairo', sans-serif;
+    font-size: 0.82rem; transition: all 0.2s;
+  }
+
+  .reset-btn:active { border-color: var(--red); color: var(--red); }
+
+  .sub-label {
+    font-size: 0.78rem; font-weight: 700;
+    margin: 14px 0 8px; padding-right: 4px;
+  }
+
+  /* ===== TOAST ===== */
+  #toast {
+    position: fixed; bottom: calc(90px + var(--safe-bottom));
+    left: 50%; transform: translateX(-50%) translateY(20px);
+    background: var(--card2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 10px 20px;
+    font-size: 0.85rem; color: var(--text);
+    opacity: 0; transition: all 0.3s;
+    white-space: nowrap; z-index: 200;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  }
+
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 380px) {
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .gym-days { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash">
+  <div class="splash-icon">☪️</div>
+  <div class="splash-title">مُتابِع العادات</div>
+  <div class="splash-sub">طريق التطوير الذاتي اليومي</div>
+  <div class="splash-loader"><div class="splash-loader-fill"></div></div>
+</div>
+
+<!-- INSTALL BANNER -->
+<div id="install-banner">
+  <div class="install-text">
+    <strong>📲 أضف للشاشة الرئيسية</strong>
+    استخدمه كتطبيق بدون إنترنت
+  </div>
+  <button class="install-btn" onclick="installPWA()">تثبيت</button>
+  <button class="install-close" onclick="document.getElementById('install-banner').classList.remove('show')">✕</button>
+</div>
+
+<!-- HEADER -->
+<div class="header">
+  <div>
+    <div class="header-title">✦ مُتابِع العادات</div>
+    <div class="header-subtitle" id="dateBadge">تحميل...</div>
+  </div>
+  <div style="display:flex;flex-direction:column;align-items:flex-start;gap:4px">
+    <div id="overall-badge" style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:5px 12px;font-size:0.78rem;font-weight:700;color:var(--gold)">0%</div>
+  </div>
+</div>
+
+<!-- SCROLL AREA -->
+<div class="scroll-area">
+<div class="main">
+
+  <!-- ===== RELIGIOUS ===== -->
+  <div id="tab-religious" class="tab-content active">
+    <div class="section-header">
+      <div class="section-icon icon-gold">🕌</div>
+      <div><div class="section-title">العبادات اليومية</div><div class="section-desc">تقرّب إلى الله بالمواظبة</div></div>
+    </div>
+    <div class="banner">
+      <div class="banner-icon">✨</div>
+      <div class="banner-text">«وَالَّذِينَ جَاهَدُوا فِينَا لَنَهْدِيَنَّهُمْ سُبُلَنَا» — العنكبوت ٦٩</div>
+    </div>
+    <div class="progress-block">
+      <div class="progress-label"><span>إنجاز العبادات</span><span id="rel-pct" style="color:var(--gold);font-weight:700">0%</span></div>
+      <div class="progress-bar-wrap"><div class="progress-bar bar-gold" id="rel-bar" style="width:0%"></div></div>
+    </div>
+
+    <div class="sub-label" style="color:var(--gold)">🕐 الصلوات الخمس</div>
+    <div class="habit-card" onclick="toggle(this,'rel')" data-points="10"><div class="habit-check"><span class="habit-check-icon">✓</span></div><div class="habit-info"><div class="habit-name">صلاة الفجر</div><div class="habit-detail">في وقتها — الاستيقاظ المبكر</div></div><div class="habit-points">١٠</div></div>
+    <div class="habit-card" onclick="toggle(this,'rel')" data-points="8"><div class="habit-check"><span class="habit-check-icon">✓</span></div><div class="habit-info"><div class="habit-name">صلاة الظهر</div><div class="habit-detail">مع السنن الرواتب</div></div><div class="habit-points">٨</div></div>
+    <div class="habit-card" onclick="toggle(this,'rel')" data-points="8"><div class="habit-check"><span class="habit-check-icon">✓</span></div><div class="habit-info"><div class="habit-name">صلاة العصر</div><div class="habit-detail">قبل اصفرار الشمس</div></div><div class="habit-points">٨</div></div>
+    <div class="habit-card" onclick="toggle(this,'rel')" data-points="8"><div class="habit-check"><span class="habit-check-icon">✓</span></div><div class="habit-info"><div class="habit-name">صلاة المغرب</div><div class="habit-detail">في وقتها</div></div><div class="habit-points">٨</div></div>
+    <div class="habit-card" onclick="toggle(this,'rel')" data-points="8"><div class="habit-check"><span class="habit-check-icon">✓</span></div><div class="habit-info"><div class="habit-name">صلاة العشاء</div><div class="habit-detail">في وقتها</div></div><div class="habit-points">٨</div></div>
+
+    <div class="sub-label" style="color:var(--gold)">📿 الأذكار</div>
+    <div class="habit-card" onclick="toggle(this,'rel')" data-points="7"><div class="habit-check"><span class="habit-check-icon">✓</span></div><div class="habit-info"><div class="habit-name">أذكار الصباح</div><div class="habit-detail">بعد صلاة الفجر</div></div><div class="habit-points">٧</div></div>
+    <div class="habit-card" onclick="toggle(this,'rel')" data-points="7"><div class="habit-check"><span class="habit-check-icon">✓</span></div><div class="habit-info"><div class="habit-name">أذكار المساء</div><div class="habit-detail">بعد صلاة العصر</div></div><div class="habit-points">٧</div></div>
+    <div class="habit-card" onclick="toggle(this,'rel')" data-points="5"><div class="habit-check"><span class="habit-check-icon">✓</span></div><div class="habit-info"><div class="habit-name">أذكار النوم</div><div class="habit-detail">آية الكرسي والمعوذتين</div></div><div class="habit-points">٥</div></div>
+
+    <div class="sub-label" style="color:var(--gold)">📖 القرآن الكريم</div>
+    <div class="habit-card" onclick="toggle(this,'rel')" data-points="10"><div class="habit-check"><span class="habit-check-icon">✓</span></div><div class="habit-info"><div class="habit-name">قراءة ورد يومي</div><div class="habit-detail">حزب أو جزء</div></div><div class="habit-points">١٠</div></div>
+    <div class="habit-card" onclick="toggle(this,'rel')" data-points="8"><div class="habit-check"><span class="habit-check-icon">✓</span></div><div class="habit-info"><div class="habit-name">حفظ آية أو أكثر</div><div class="habit-detail">مراجعة المحفوظ</div></div><div class="habit-points">٨</div></div>
+
+    <div class="sub-label" style="color:var(--gold)">⭐ النوافل</div>
+    <div class="habit-card" onclick="toggle(this,'rel')" data-points="8"><div class="habit-check"><span class="habit-check-icon">✓</span></div><div class="habit-info"><div class="habit-name">قيام الليل</div><div class="habit-detail">ولو ركعتان</div></div><div class="habit-points">٨</div></div>
+    <div class="habit-card" onclick="toggle(this,'rel')" data-points="5"><div class="habit-check"><span class="habit-check-icon">✓</span></div><div class="habit-info"><div class="habit-name">صلاة الضحى</div><div class="habit-detail">ركعتان على الأقل</div></div><div class="habit-points">٥</div></div>
+    <div class="habit-card" onclick="toggle(this,'rel')" data-points="5"><div class="habit-check"><span class="habit-check-icon">✓</span></div><div class="habit-info"><div class="habit-name">الاستغفار ١٠٠ مرة</div><div class="habit-detail">تسبيح وتحميد وتكبير</div></div><div class="habit-points">٥</div></div>
+  </div>
+
+  <!-- ===== LEARNING ===== -->
+  <div id="tab-learning" class="tab-content">
+    <div class="section-header">
+      <div class="section-icon icon-blue">📚</div>
+      <div><div class="section-title">التعلم والتطوير</div><div class="section-desc">استثمار الوقت في بناء المهارات</div></div>
+    </div>
+    <div class="progress-block">
+      <div class="progress-label"><span>إنجاز التعلم</span><span id="learn-pct" style="color:var(--blue);font-weight:700">0%</span></div>
+      <div class="progress-bar-wrap"><div class="progress-bar bar-blue" id="learn-bar" style="width:0%"></div></div>
+    </div>
+
+    <div class="sub-label" style="color:var(--blue)">🎓 الدراسة الأكاديمية</div>
+    <div class="habit-card" onclick="toggle(this,'learn')" data-points="10"><div class="habit-check"><span class="habit-check-icon">✓</span></div><div class="habit-info"><div class="habit-name">جلسة دراسة ٢ ساعة</div><div class="habit-detail">تركيز كامل بدون هاتف</div></div><div class="habit-points">١٠</div></div>
+    <div class="habit-card" onclick="toggle(this,'learn')" data-points="7"><div class="habit-check"><span class="habit-check-icon">✓</span></div><div class="habit-info"><div class="habit-name">مراجعة ملاحظات اليوم</div><div class="habit-detail">تلخيص ما تعلمته</div></div><div class="habit-points">٧</div></div>
+    <div class="habit-card" onclick="toggle(this,'learn')" data-points="6"><div class="habit-check"><span class="habit-check-icon">✓</span></div><div class="habit-info"><div class="habit-name">حل تمارين أو مسائل</div><div class="habit-detail">تطبيق عملي للمادة</div></div><div class="habit-points">٦</div></div>
+
+    <div class="sub-label" style="color:var(--blue)">🎬 تعلم المونتاج</div>
+    <div class="habit-card" onclick="toggle(this,'learn')" data-points="8"><div class="habit-check"><span class="habit-check-icon">✓</span></div><div class="habit-info"><div class="habit-name">درس مونتاج ٣٠ دقيقة</div><div class="habit-detail">Premiere / DaVinci Resolve</div></div><div class="habit-points">٨</div></div>
+    <div class="habit-card" onclick="toggle(this,'learn')" data-points="9"><div class="habit-check"><span class="habit-check-icon">✓</span></div><div class="habit-info"><div class="habit-name">تطبيق عملي على مشروع</div><div class="habit-detail">مقطع أو ريل أو فيديو</div></div><div class="habit-points">٩</div></div>
+    <div class="habit-card" onclick="toggle(this,'learn')" data-points="5"><div class="habit-check"><span class="habit-check-icon">✓</span></div><div class="habit-info"><div class="habit-name">مشاهدة فيديو مُلهِم</div><div class="habit-detail">تحليل أسلوب مونتاجي</div></div><div class="habit-points">٥</div></div>
+
+    <div class="sub-label" style="color:var(--blue)">🧠 تطوير الذات</div>
+    <div class="habit-card" onclick="toggle(this,'learn')" data-points="7"><div class="habit-check"><span class="habit-check-icon">✓</span></div><div class="habit-info"><div class="habit-name">قراءة ٢٠ صفحة</div><div class="habit-detail">كتاب تطوير ذات أو معرفي</div></div><div class="habit-points">٧</div></div>
+    <div class="habit-card" onclick="toggle(this,'learn')" data-points="5"><div class="habit-check"><span class="habit-check-icon">✓</span></div><div class="habit-info"><div class="habit-name">البودكاست التعليمي</div><div class="habit-detail">٣٠ دقيقة محتوى نافع</div></div><div class="habit-points">٥</div></div>
+    <div class="habit-card" onclick="toggle(this,'learn')" data-points="6"><div class="habit-check"><span class="habit-check-icon">✓</span></div><div class="habit-info"><div class="habit-name">تدوين الأهداف والتأمل</div><div class="habit-detail">Journal يومي</div></div><div class="habit-points">٦</div></div>
+    <div class="habit-card" onclick="toggle(this,'learn')" data-points="5"><div class="habit-check"><span class="habit-check-icon">✓</span></div><div class="habit-info"><div class="habit-name">تعلم مهارة جديدة</div><div class="habit-detail">لغة — برمجة — تصوير</div></div><div class="habit-points">٥</div></div>
+  </div>
+
+  <!-- ===== GYM ===== -->
+  <div id="tab-gym" class="tab-content">
+    <div class="section-header">
+      <div class="section-icon icon-green">💪</div>
+      <div><div class="section-title">البرنامج التدريبي</div><div class="section-desc">٤ أيام — Push/Pull/Shoulder/Legs</div></div>
+    </div>
+    <div class="progress-block">
+      <div class="progress-label"><span>إنجاز التمرين</span><span id="gym-pct" style="color:var(--green);font-weight:700">0%</span></div>
+      <div class="progress-bar-wrap"><div class="progress-bar bar-green" id="gym-bar" style="width:0%"></div></div>
+    </div>
+    <div class="gym-days">
+      <div class="gym-day-btn active" onclick="selectGymDay(0,this)"><div class="gym-day-label">اليوم الأول</div><div class="gym-day-name">PUSH</div><div class="gym-day-muscle">صدر + ترايسبس</div></div>
+      <div class="gym-day-btn" onclick="selectGymDay(1,this)"><div class="gym-day-label">اليوم الثاني</div><div class="gym-day-name">PULL</div><div class="gym-day-muscle">ظهر + بايسبس</div></div>
+      <div class="gym-day-btn" onclick="selectGymDay(2,this)"><div class="gym-day-label">اليوم الثالث</div><div class="gym-day-name">SHOULDER</div><div class="gym-day-muscle">كتف</div></div>
+      <div class="gym-day-btn" onclick="selectGymDay(3,this)"><div class="gym-day-label">اليوم الرابع</div><div class="gym-day-name">LEGS</div><div class="gym-day-muscle">أرجل</div></div>
+    </div>
+    <div id="gym-exercises"></div>
+  </div>
+
+  <!-- ===== SUMMARY ===== -->
+  <div id="tab-summary" class="tab-content">
+    <div class="section-header">
+      <div class="section-icon icon-purple">📊</div>
+      <div><div class="section-title">ملخص اليوم</div><div class="section-desc">نسبة نجاحك الإجمالية</div></div>
+    </div>
+    <div class="day-score">
+      <div class="score-circle">
+        <svg width="130" height="130" viewBox="0 0 130 130">
+          <circle cx="65" cy="65" r="56" fill="none" stroke="var(--border)" stroke-width="8"/>
+          <circle cx="65" cy="65" r="56" fill="none" stroke="var(--gold)" stroke-width="8"
+            stroke-linecap="round" stroke-dasharray="351.9" stroke-dashoffset="351.9"
+            id="score-ring" style="transition:stroke-dashoffset 1s ease,stroke 0.5s"/>
+        </svg>
+        <div class="score-circle-inner">
+          <div class="score-number" id="total-score" style="color:var(--gold)">0%</div>
+          <div class="score-label">إنجاز اليوم</div>
+        </div>
+      </div>
+      <div id="score-message" style="color:var(--text-dim);font-size:0.88rem">ابدأ يومك بخير 🌟</div>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-number" id="stat-rel" style="color:var(--gold)">0%</div><div class="stat-label">🕌 ديني</div></div>
+      <div class="stat-card"><div class="stat-number" id="stat-learn" style="color:var(--blue)">0%</div><div class="stat-label">📚 تعليمي</div></div>
+      <div class="stat-card"><div class="stat-number" id="stat-gym" style="color:var(--green)">0%</div><div class="stat-label">💪 رياضي</div></div>
+    </div>
+    <button class="save-btn" onclick="saveDay()">💾 حفظ في السجل الشهري</button>
+    <button class="reset-btn" onclick="resetDay()">🔄 إعادة تعيين اليوم</button>
+  </div>
+
+  <!-- ===== MONTHLY ===== -->
+  <div id="tab-monthly" class="tab-content">
+    <div class="section-header">
+      <div class="section-icon icon-purple">📈</div>
+      <div><div class="section-title">التقرير الشهري</div><div class="section-desc">مدى التزامك طوال الشهر</div></div>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-number" id="m-days" style="color:var(--gold)">0</div><div class="stat-label">يوم مُسجَّل</div></div>
+      <div class="stat-card"><div class="stat-number" id="m-avg" style="color:var(--green)">0%</div><div class="stat-label">معدل الشهر</div></div>
+      <div class="stat-card"><div class="stat-number" id="m-best" style="color:var(--blue)">0%</div><div class="stat-label">أفضل يوم</div></div>
+    </div>
+    <div class="chart-container">
+      <div class="chart-title">📊 رسم بياني — الالتزام الشهري</div>
+      <div class="chart-bars" id="monthly-chart"></div>
+      <div class="chart-legend">
+        <div class="legend-item"><div class="legend-dot" style="background:var(--gold)"></div>إجمالي</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--blue)"></div>ديني</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div>تعليمي</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--purple)"></div>رياضي</div>
+      </div>
+    </div>
+    <button class="reset-btn" onclick="clearMonthly()">🗑️ مسح السجل الشهري</button>
+  </div>
+
+</div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" onclick="switchTab('religious',this)"><span class="nav-icon">🕌</span>ديني</button>
+  <button class="nav-btn" onclick="switchTab('learning',this)"><span class="nav-icon">📚</span>تعليمي</button>
+  <button class="nav-btn" onclick="switchTab('gym',this)"><span class="nav-icon">💪</span>رياضي</button>
+  <button class="nav-btn" onclick="switchTab('summary',this)"><span class="nav-icon">📊</span>ملخص</button>
+  <button class="nav-btn" onclick="switchTab('monthly',this)"><span class="nav-icon">📈</span>شهري</button>
+</nav>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+// ===== GYM DATA =====
+const gymProgram = [
+  { name:"اليوم الأول — صدر + ترايسبس", color:"#e0944c", exercises:[
+    {name:"Bench Press — ضغط البار",sets:4,reps:"8-10"},
+    {name:"Incline Dumbbell Press",sets:3,reps:"10-12"},
+    {name:"Cable Crossover / Pec Deck",sets:3,reps:"12-15"},
+    {name:"Dips — الغطس",sets:3,reps:"10-12"},
+    {name:"Tricep Pushdown (Cable)",sets:3,reps:"12-15"},
+    {name:"Overhead Tricep Extension",sets:3,reps:"12-15"},
+  ]},
+  { name:"اليوم الثاني — ظهر + بايسبس", color:"#5c8fe0", exercises:[
+    {name:"Deadlift — الشد الأرضي",sets:4,reps:"6-8"},
+    {name:"Pull-ups / Lat Pulldown",sets:4,reps:"8-10"},
+    {name:"Seated Cable Row",sets:3,reps:"10-12"},
+    {name:"Dumbbell Row",sets:3,reps:"10-12"},
+    {name:"Barbell Curl",sets:3,reps:"10-12"},
+    {name:"Hammer Curl",sets:3,reps:"12-15"},
+  ]},
+  { name:"اليوم الثالث — كتف", color:"#9b5ce0", exercises:[
+    {name:"Overhead Press — فوق الرأس",sets:4,reps:"8-10"},
+    {name:"Lateral Raises — جانبي",sets:4,reps:"12-15"},
+    {name:"Front Raises — أمامي",sets:3,reps:"12-15"},
+    {name:"Rear Delt Fly",sets:3,reps:"15-20"},
+    {name:"Arnold Press",sets:3,reps:"10-12"},
+    {name:"Shrugs — رفع الكتفين",sets:3,reps:"15-20"},
+  ]},
+  { name:"اليوم الرابع — أرجل", color:"#4caf7d", exercises:[
+    {name:"Squat — القرفصاء بالبار",sets:4,reps:"8-10"},
+    {name:"Leg Press",sets:4,reps:"10-12"},
+    {name:"Romanian Deadlift",sets:3,reps:"10-12"},
+    {name:"Leg Curl",sets:3,reps:"12-15"},
+    {name:"Leg Extension",sets:3,reps:"12-15"},
+    {name:"Standing Calf Raise",sets:4,reps:"15-20"},
+  ]},
+];
+
+// ===== STATE =====
+let state = { rel:{}, learn:{}, gymSets:{} };
+let monthlyData = JSON.parse(localStorage.getItem('habitMonthly')||'[]');
+let currentGymDay = 0;
+let deferredPrompt = null;
+
+// ===== PWA INSTALL =====
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('install-banner').classList.add('show');
+});
+
+function installPWA() {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(() => {
+    deferredPrompt = null;
+    document.getElementById('install-banner').classList.remove('show');
+  });
+}
+
+window.addEventListener('appinstalled', () => {
+  document.getElementById('install-banner').classList.remove('show');
+  showToast('✅ تم تثبيت التطبيق بنجاح!');
+});
+
+// ===== SERVICE WORKER =====
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+
+// ===== TOAST =====
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ===== HABITS =====
+function toggle(el, cat) {
+  el.classList.toggle('done');
+  const idx = [...el.parentElement.querySelectorAll('.habit-card')].indexOf(el);
+  state[cat][idx] = el.classList.contains('done');
+  updateProgress();
+}
+
+// ===== GYM =====
+function selectGymDay(idx, btn) {
+  currentGymDay = idx;
+  document.querySelectorAll('.gym-day-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderGymExercises();
+  updateProgress();
+}
+
+function renderGymExercises() {
+  const day = gymProgram[currentGymDay];
+  const c = document.getElementById('gym-exercises');
+  c.innerHTML = `<div class="sub-label" style="color:${day.color}">🏋️ ${day.name}</div>`;
+  day.exercises.forEach((ex, ei) => {
+    const sets = Array.from({length:ex.sets},(_,si) => {
+      const key = `${currentGymDay}-${ei}-${si}`;
+      return `<button class="set-btn ${state.gymSets[key]?'done':''}" onclick="toggleSet('${key}',this)">${si+1}</button>`;
+    }).join('');
+    c.innerHTML += `
+      <div class="exercise-card">
+        <div class="exercise-header">
+          <div class="exercise-name">${ex.name}</div>
+          <div class="exercise-sets">${ex.sets} × ${ex.reps}</div>
+        </div>
+        <div class="sets-row">${sets}</div>
+      </div>`;
+  });
+}
+
+function toggleSet(key, btn) {
+  btn.classList.toggle('done');
+  state.gymSets[key] = btn.classList.contains('done');
+  updateProgress();
+}
+
+// ===== PROGRESS =====
+function calcPct(cat) {
+  if (cat === 'gym') {
+    const day = gymProgram[currentGymDay];
+    let total=0, done=0;
+    day.exercises.forEach((ex,ei) => {
+      for(let si=0;si<ex.sets;si++){total++;if(state.gymSets[`${currentGymDay}-${ei}-${si}`])done++;}
+    });
+    return total ? Math.round(done/total*100) : 0;
+  }
+  const cards = document.querySelectorAll(`#tab-${cat==='rel'?'religious':'learning'} .habit-card`);
+  let total=cards.length, done=0;
+  cards.forEach(c => { if(c.classList.contains('done')) done++; });
+  return total ? Math.round(done/total*100) : 0;
+}
+
+function updateProgress() {
+  const rp=calcPct('rel'), lp=calcPct('learn'), gp=calcPct('gym');
+  const total = Math.round((rp+lp+gp)/3);
+
+  document.getElementById('rel-bar').style.width=rp+'%';
+  document.getElementById('rel-pct').textContent=rp+'%';
+  document.getElementById('learn-bar').style.width=lp+'%';
+  document.getElementById('learn-pct').textContent=lp+'%';
+  document.getElementById('gym-bar').style.width=gp+'%';
+  document.getElementById('gym-pct').textContent=gp+'%';
+
+  document.getElementById('stat-rel').textContent=rp+'%';
+  document.getElementById('stat-learn').textContent=lp+'%';
+  document.getElementById('stat-gym').textContent=gp+'%';
+  document.getElementById('total-score').textContent=total+'%';
+  document.getElementById('overall-badge').textContent=total+'%';
+
+  const ring = document.getElementById('score-ring');
+  const c=351.9;
+  ring.style.strokeDashoffset = c-(total/100)*c;
+  ring.style.stroke = total>=80?'var(--green)':total>=50?'var(--gold)':'var(--red)';
+
+  const msgs = ['🌱 ابدأ يومك بخير!','📌 ابدأ الآن، لا تؤجل!','👍 جيد، يمكنك أكثر!','💪 أداء رائع، واصل!','🌟 ماشاء الله! يوم استثنائي!'];
+  document.getElementById('score-message').textContent = msgs[Math.min(4, Math.floor(total/20))];
+}
+
+// ===== SAVE =====
+function saveDay() {
+  const rp=calcPct('rel'), lp=calcPct('learn'), gp=calcPct('gym');
+  const total=Math.round((rp+lp+gp)/3);
+  const now=new Date();
+  const label=`${now.getDate()}/${now.getMonth()+1}`;
+  const entry={label,total,rel:rp,learn:lp,gym:gp};
+  const i=monthlyData.findIndex(d=>d.label===label);
+  if(i>=0) monthlyData[i]=entry; else monthlyData.push(entry);
+  monthlyData.sort((a,b)=>{
+    const[da,ma]=a.label.split('/').map(Number);
+    const[db,mb]=b.label.split('/').map(Number);
+    return(ma*100+da)-(mb*100+db);
+  });
+  localStorage.setItem('habitMonthly',JSON.stringify(monthlyData));
+  renderMonthlyChart();
+  showToast(`✅ يوم ${label} — ${total}% تم الحفظ`);
+}
+
+function resetDay() {
+  if(!confirm('إعادة تعيين اليوم؟')) return;
+  state={rel:{},learn:{},gymSets:{}};
+  document.querySelectorAll('.habit-card.done').forEach(c=>c.classList.remove('done'));
+  document.querySelectorAll('.set-btn.done').forEach(b=>b.classList.remove('done'));
+  updateProgress();
+  showToast('🔄 تم إعادة التعيين');
+}
+
+function clearMonthly() {
+  if(!confirm('مسح كل السجل الشهري؟')) return;
+  monthlyData=[];
+  localStorage.removeItem('habitMonthly');
+  renderMonthlyChart();
+  showToast('🗑️ تم المسح');
+}
+
+// ===== CHART =====
+function renderMonthlyChart() {
+  const c=document.getElementById('monthly-chart');
+  const n=monthlyData.length;
+  document.getElementById('m-days').textContent=n;
+  if(n>0){
+    document.getElementById('m-avg').textContent=Math.round(monthlyData.reduce((s,d)=>s+d.total,0)/n)+'%';
+    document.getElementById('m-best').textContent=Math.max(...monthlyData.map(d=>d.total))+'%';
+  } else {
+    document.getElementById('m-avg').textContent='0%';
+    document.getElementById('m-best').textContent='0%';
+  }
+  if(!n){c.innerHTML=`<div style="width:100%;text-align:center;color:var(--text-dim);font-size:0.82rem;padding:30px 0">احفظ أيامك من تبويب الملخص</div>`;return;}
+  const cols=['var(--gold)','var(--blue)','var(--green)','var(--purple)'];
+  const keys=['total','rel','learn','gym'];
+  c.innerHTML=monthlyData.slice(-31).map(d=>`
+    <div class="chart-bar-wrap">
+      ${keys.map((k,i)=>`<div class="chart-bar" style="height:${d[k]*1.3}px;background:${cols[i]};opacity:${i===0?1:0.4}" title="${d[k]}%"></div>`).join('')}
+      <div class="chart-bar-label">${d.label}</div>
+    </div>`).join('');
+}
+
+// ===== TABS =====
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  if(btn) btn.classList.add('active');
+  document.querySelector('.scroll-area').scrollTop=0;
+  if(name==='summary') updateProgress();
+  if(name==='monthly') renderMonthlyChart();
+}
+
+// ===== DATE =====
+function updateDate() {
+  const days=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+  const months=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  const n=new Date();
+  document.getElementById('dateBadge').textContent=`${days[n.getDay()]} ${n.getDate()} ${months[n.getMonth()]}`;
+}
+
+// ===== INIT =====
+updateDate();
+renderGymExercises();
+renderMonthlyChart();
+updateProgress();
+
+// Hide splash
+setTimeout(() => {
+  document.getElementById('splash').classList.add('hidden');
+  setTimeout(()=>document.getElementById('splash').remove(),500);
+}, 1400);
+</script>
+</body>
+</html>
